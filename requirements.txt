@@ -13,6 +13,7 @@ langchain-openrouter==0.3.0
 # --- Search / tools ---
 langchain-tavily==0.2.18
 ddgs==9.16.1
+wikipedia==1.4.0
 
 # --- Notebook environment ---
 ipykernel==7.4.0

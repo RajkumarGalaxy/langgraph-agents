@@ -86,6 +86,9 @@ os.environ["GOOGLE_API_KEY"] = api_keys["GOOGLE_API_KEY"]
 
 > You only need the keys for the providers you actually run. For example, you can work through
 > everything using just the Gemini and Tavily free keys and skip OpenAI.
+>
+> **DuckDuckGo** (`ddgs`) and **Wikipedia** search in `001` need **no API key at all** — so you can
+> try tool calling even without a Tavily key.
 
 ---
 
@@ -101,20 +104,30 @@ Your first contact with each provider. For every provider it shows the three-ste
 - **Google Gemini** — `ChatGoogleGenerativeAI` (`gemini-3.5-flash-lite`), inspect `.profile`, and invoke a prompt.
 - **OpenRouter** — `ChatOpenRouter` against several free models (Flint, Baidu ERNIE, NVIDIA Nemotron),
   showing how one interface reaches many open models.
-- **OpenAI GPT** — `ChatOpenAI` (`gpt-4o-mini`).
+- **OpenAI GPT** — `ChatOpenAI` (`gpt-6-luna`).
 
 Each model answers the same sample question so you can compare responses side by side.
 
-### `001_search_tools.ipynb` — Giving LLMs tools
+### `001_search_tools.ipynb` — Giving LLMs search tools
 
-Introduces **tool calling** — letting a model fetch live web results instead of relying on memory.
+Introduces **tool calling** — letting a model fetch live/factual information instead of relying only
+on its training data. It walks through **three** search tools, each used first on its own and then
+wired into an LLM:
 
-- **Tavily standalone** — call `TavilySearch` directly and read the raw results.
-- **Tavily + Gemini** — `model.bind_tools([tavily_search])` so Gemini can decide to call the search tool.
-- **Tavily + OpenAI** — the same tool bound to a GPT model.
+- **Tavily** (`langchain-tavily`) — the ready-made `TavilySearch` tool. Requires `TAVILY_API_KEY`.
+- **DuckDuckGo** (`ddgs`) — wrapped in a custom `@tool` function. **No API key needed.**
+- **Wikipedia** (`wikipedia`) — wrapped in a custom `@tool` that also handles disambiguation pages.
+  **No API key needed.**
 
-This is the conceptual bridge to LangGraph: once a model can call tools, you can wire those
-calls into a graph to build real agents.
+For each tool you see the same progression:
+
+1. **Standalone** — call the tool directly and read the raw results.
+2. **+ Gemini** and **+ OpenAI** — `model.bind_tools([...])` so the LLM decides *when* to call the
+   tool, followed by a manual **Human → AI → Tool** message loop that feeds the tool's output back to
+   the model for a final answer.
+
+That hand-written message loop is deliberate: it exposes the plumbing that a **ReAct agent** (covered
+in later notebooks) automates — making this the conceptual bridge to LangGraph.
 
 ---
 
@@ -123,7 +136,7 @@ calls into a graph to build real agents.
 ```
 lg/
 ├── 000_llm_providers.ipynb   # Lesson 0: connect to Gemini, OpenRouter, OpenAI
-├── 001_search_tools.ipynb    # Lesson 1: Tavily search + tool calling
+├── 001_search_tools.ipynb    # Lesson 1: Tavily/DuckDuckGo/Wikipedia search + tool calling
 ├── requirements.txt          # Pinned dependencies
 ├── keys.yml                  # Your API keys (git-ignored — you create this)
 ├── .gitignore                # Ignores venv*, langchain*, keys*
