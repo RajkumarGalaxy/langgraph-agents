@@ -9,6 +9,7 @@ langgraph==1.2.25
 langchain-google-genai==4.5.4
 langchain-openai==1.8.7
 langchain-openrouter==0.3.0
+langchain-ollama==1.2.0
 
 # --- Search / tools ---
 langchain-tavily==0.2.18

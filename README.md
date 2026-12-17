@@ -92,7 +92,21 @@ os.environ["GOOGLE_API_KEY"] = api_keys["GOOGLE_API_KEY"]
 
 ---
 
-## 5. Notebook walkthrough
+## 5. Local LLM set up
+
+Install Ollama to run LLMs locally that are unlimitted and free. 
+Visit https://ollama.com/download for more details.
+To install Ollama in Windows machine, open powershell and run the command
+```bash
+irm https://ollama.com/install.ps1 | iex
+```
+
+Download a free LLM that fits your system OS, RAM, and GPU capacity. For example to download Qwen 3.5 model with 4B parameters,
+```bash
+ollama pull qwen3.5:4b
+```
+
+## 6. Notebook walkthrough
 
 Work through these in order.
 
@@ -105,6 +119,7 @@ Your first contact with each provider. For every provider it shows the three-ste
 - **OpenRouter** — `ChatOpenRouter` against several free models (Flint, Baidu ERNIE, NVIDIA Nemotron),
   showing how one interface reaches many open models.
 - **OpenAI GPT** — `ChatOpenAI` (`gpt-6-luna`).
+- **Ollama** - `ChatOllama` that spins up local LLMs such as Qwen and Google Gemma
 
 Each model answers the same sample question so you can compare responses side by side.
 
@@ -122,7 +137,7 @@ wired into an LLM:
 For each tool you see the same progression:
 
 1. **Standalone** — call the tool directly and read the raw results.
-2. **+ Gemini** and **+ OpenAI** — `model.bind_tools([...])` so the LLM decides *when* to call the
+2. **+ Gemini**, **+ OpenAI** and **+ Qwen** — `model.bind_tools([...])` so the LLM decides *when* to call the
    tool, followed by a manual **Human → AI → Tool** message loop that feeds the tool's output back to
    the model for a final answer.
 
@@ -131,11 +146,11 @@ in later notebooks) automates — making this the conceptual bridge to LangGraph
 
 ---
 
-## 6. Repo layout
+## 7. Repo layout
 
 ```
 lg/
-├── 000_llm_providers.ipynb   # Lesson 0: connect to Gemini, OpenRouter, OpenAI
+├── 000_llm_providers.ipynb   # Lesson 0: connect to Gemini, OpenRouter, OpenAI, Ollama
 ├── 001_search_tools.ipynb    # Lesson 1: Tavily/DuckDuckGo/Wikipedia search + tool calling
 ├── requirements.txt          # Pinned dependencies
 ├── keys.yml                  # Your API keys (git-ignored — you create this)
