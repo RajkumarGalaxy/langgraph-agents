@@ -2,6 +2,7 @@
 # Install with:  pip install -r requirements.txt
 
 # --- LangChain / LangGraph core ---
+langchain==1.5.2
 langchain-core==1.9.2
 langgraph==1.2.25
 
