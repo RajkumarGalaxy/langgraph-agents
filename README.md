@@ -119,7 +119,7 @@ Your first contact with each provider. For every provider it shows the three-ste
 - **OpenRouter** — `ChatOpenRouter` against several free models (Flint, Baidu ERNIE, NVIDIA Nemotron),
   showing how one interface reaches many open models.
 - **OpenAI GPT** — `ChatOpenAI` (`gpt-6-luna`).
-- **Ollama** - `ChatOllama` that spins up local LLMs such as Qwen and Google Gemma
+- **Ollama** - `ChatOllama` that spins up local LLMs such as Qwen (`qwen3.5:4b`) and Google Gemma (`gemma3:1b`)
 
 Each model answers the same sample question so you can compare responses side by side.
 
@@ -131,8 +131,7 @@ wired into an LLM:
 
 - **Tavily** (`langchain-tavily`) — the ready-made `TavilySearch` tool. Requires `TAVILY_API_KEY`.
 - **DuckDuckGo** (`ddgs`) — wrapped in a custom `@tool` function. **No API key needed.**
-- **Wikipedia** (`wikipedia`) — wrapped in a custom `@tool` that also handles disambiguation pages.
-  **No API key needed.**
+- **Wikipedia** (`wikipedia`) — wrapped in a custom `@tool` that also handles disambiguation pages. **No API key needed.**
 
 For each tool you see the same progression:
 
@@ -144,6 +143,39 @@ For each tool you see the same progression:
 That hand-written message loop is deliberate: it exposes the plumbing that a **ReAct agent** (covered
 in later notebooks) automates — making this the conceptual bridge to LangGraph.
 
+### `002_react_agent.ipynb` — Your first ReAct agent
+
+Replaces the hand-written message loop from `001` with a ready-made agent from `langchain.agents.create_agent`.
+
+**0. Python decorators (warm-up)**
+- Builds a decorator in pure Python (`functools.wraps`) to show how a wrapper keeps a function's
+  `__name__`, `__doc__` and `__annotations__`.
+- Shows that LangChain's `@tool` relies on exactly those three things: the **name** identifies the tool,
+  the **docstring** tells the LLM what it does, and the **annotations** define its arguments
+  (`tool.args_schema.model_json_schema()`). A decorated function is no longer directly callable;
+  use `.func(...)` for the original.
+
+**1. Setup**
+- Loads keys from `keys.yml` (`GOOGLE_API_KEY`, `TAVILY_API_KEY`) and initialises two LLMs:
+  Gemini (`ChatGoogleGenerativeAI`) and a local Qwen (`ChatOllama`, see [section 5](#5-local-llm-set-up)).
+- Gemini returns `content` as a *list of dicts* while Qwen returns a *string*, so a small
+  `parse_llm_output` helper normalises both for display.
+- Defines the toolbox: Tavily (`TavilySearch(max_results=5)`), custom `DuckDuckGoSearch` and
+  `WikipediaSearch` tools, and four arithmetic tools (`add`, `subtract`, `multiply`, `divide`).
+
+
+
+**2. The agent**
+- `create_agent(model=llm_gemini, tools=[...], system_prompt=...)` builds a ReAct agent: the LLM reasons,
+  decides whether to call a tool, reads the result, and repeats until it can answer.
+- **Web search query** — asking for remarkable 2026 storms makes the agent call `tavily_search`, then
+  summarise the results.
+- **Arithmetic query** — "add 12345 and 67890, subtract 54321, multiply by 2" makes the agent chain three
+  tool calls (`add` → `subtract` → `multiply`, giving 80235 → 25914 → 51828) before answering.
+- Each run returns `{"messages": [...]}`: a Human message, AI messages (tool calls) and Tool messages
+  (results), ending with the AI's final answer. The notebook loops over these to inspect the reasoning
+  trace and uses `parse_llm_output(result["messages"][-1])` to display the final answer.
+
 ---
 
 ## 7. Repo layout
@@ -152,6 +184,7 @@ in later notebooks) automates — making this the conceptual bridge to LangGraph
 lg/
 ├── 000_llm_providers.ipynb   # Lesson 0: connect to Gemini, OpenRouter, OpenAI, Ollama
 ├── 001_search_tools.ipynb    # Lesson 1: Tavily/DuckDuckGo/Wikipedia search + tool calling
+├── 002_react_agent.ipynb     # Lesson 2: @tool decorator + first ReAct agent (create_agent)
 ├── requirements.txt          # Pinned dependencies
 ├── keys.yml                  # Your API keys (git-ignored — you create this)
 ├── .gitignore                # Ignores venv*, langchain*, keys*
